@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">USB Network Adapter</string>
+    <string name="tagline">Share this phone’s internet with a computer over a USB cable.</string>
+
+    <string name="label_phone_internet">PHONE INTERNET</string>
+    <string name="label_usb_link">USB LINK</string>
+    <string name="label_computer_side">COMPUTER SIDE</string>
+
+    <string name="internet_wifi">Wi-Fi — connected</string>
+    <string name="internet_mobile">Mobile data — connected</string>
+    <string name="internet_ethernet">Ethernet — connected</string>
+    <string name="internet_connected">Connected</string>
+    <string name="internet_ok_sub">Internet is available on this phone.</string>
+    <string name="internet_none">No internet</string>
+    <string name="internet_none_sub">Turn on Wi-Fi or mobile data first.</string>
+    <string name="internet_none_wifi_sub">Wi-Fi is connected, but it has no internet yet.</string>
+    <string name="internet_none_mobile_sub">Mobile data is on, but it has no internet yet.</string>
+
+    <string name="usb_none">No cable</string>
+    <string name="usb_none_sub">Connect a data cable to the computer.</string>
+    <string name="usb_off">Cable connected</string>
+    <string name="usb_off_sub">USB tethering is off.</string>
+    <string name="usb_on">Tethering is on</string>
+    <string name="usb_on_sub">The phone shares its internet over the USB cable.</string>
+
+    <string name="pc_none">Nothing yet</string>
+    <string name="pc_none_sub">The computer gets a new network adapter only after tethering is on.</string>
+    <string name="pc_waiting">Waiting</string>
+    <string name="pc_waiting_sub">The computer has no adapter from this phone yet.</string>
+    <string name="pc_ready">Ready</string>
+    <string name="pc_ready_sub">The computer should show a new USB network adapter (address 192.168.42.x). On a Mac, this may not work.</string>
+    <string name="pc_no_internet">Adapter on, no internet</string>
+    <string name="pc_no_internet_sub">The computer sees a new USB network adapter, but the phone has no internet.</string>
+
+    <string name="button_open">Open USB tethering settings</string>
+    <string name="helper_off"><b>Android does not let apps turn tethering on.</b> Tap the button, then turn on “USB tethering” on the system page. Come back here to see the state.</string>
+    <string name="helper_on">To stop sharing, open the system page and turn off “USB tethering”.</string>
+</resources>
