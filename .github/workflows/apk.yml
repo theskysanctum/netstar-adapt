@@ -1,0 +1,69 @@
+name: APK
+
+# A published release gets the app built from its tag and attached as Phone2Net.apk,
+# so the download on the website is always the newest app.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach Phone2Net.apk to"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the app
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        run: |
+          set -euo pipefail
+          curl -sSL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.9-bin.zip
+          unzip -q /tmp/gradle.zip -d "$HOME"
+          echo "$HOME/gradle-8.9/bin" >> "$GITHUB_PATH"
+
+      - name: Make sure the Android SDK has what the build asks for
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-$HOME/Android/Sdk}"
+          sdkmanager="$(command -v sdkmanager || true)"
+          if [ -z "$sdkmanager" ]; then sdkmanager="$sdk/cmdline-tools/latest/bin/sdkmanager"; fi
+          yes | "$sdkmanager" --licenses >/dev/null || true
+          "$sdkmanager" "platforms;android-34" "build-tools;34.0.0" >/dev/null
+
+      - name: Build the app
+        shell: bash
+        run: |
+          set -euo pipefail
+          # gradle.properties names a JDK 17 path on one Windows computer.
+          # On the runner, use the Java that setup-java installed instead.
+          gradle --no-daemon -Dorg.gradle.java.home="$JAVA_HOME" assembleDebug
+
+      - name: Name the APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk Phone2Net.apk
+
+      - name: Attach the APK to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${{ github.event.release.tag_name }}"
+          if [ -z "$tag" ]; then tag="${{ inputs.tag }}"; fi
+          if [ -z "$tag" ]; then echo "No release tag to attach the APK to." >&2; exit 1; fi
+          gh release upload "$tag" Phone2Net.apk --repo "$GITHUB_REPOSITORY" --clobber

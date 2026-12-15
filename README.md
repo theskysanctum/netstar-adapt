@@ -1,2 +1,54 @@
 # Phone2Net
-Turns a phone into a USB network adapter: a dark one-screen Android helper that shows the phone internet, USB link and computer side, and opens the system tethering page. APK attached to each release.
+
+Turn your phone into a USB network adapter.
+
+Phone2Net is a small, dark, one-screen Android helper for the system's USB tethering feature. It shows the state of the phone's internet, the USB link, and the computer side, and opens the phone's USB tethering settings page in one tap.
+
+## Download
+
+- Latest release: <https://github.com/theskysanctum/Phone2Net/releases/latest>
+- Latest APK: <https://github.com/theskysanctum/Phone2Net/releases/latest/download/Phone2Net.apk>
+- Website: <https://theskysanctum.com/Phone2Net/>
+
+Android 8 (API 26) or newer. Dark theme only. No account and no ads.
+
+## What it does
+
+- **Phone internet card:** shows Wi-Fi, mobile data, or Ethernet, with working internet checked on the active network. Amber when there is no internet.
+- **USB link card:** "No cable", "Cable connected", or "Tethering is on".
+- **Computer side card:** advice about what the computer should show. The app cannot see the computer.
+- **One button:** opens the system tethering page. Android does not let normal apps turn tethering on, so the user turns on "USB tethering" there.
+- The screen refreshes by itself every 1.5 seconds and when you come back from settings.
+
+## Tethering check
+
+Tethering counts as on when an interface is up, is not Wi-Fi, mobile data, or VPN, and either:
+
+- its name starts with `rndis`, `usb`, or `ncm`, or
+- it has an IPv4 address in the 192.168.42.x range that Android uses for USB tethering.
+
+The `INTERNET` permission is a normal permission granted at install with no prompt. Android needs it to list network interfaces. The app opens no network connections.
+
+## Good to know
+
+- Windows and Linux usually show the new USB network adapter right away. A Mac may not work: macOS has no driver for Android's RNDIS USB tethering.
+- Use a data cable. A charge-only cable does not carry network traffic.
+- The phone needs Wi-Fi or mobile data first.
+
+## Build
+
+The GitHub Actions workflow in `.github/workflows/apk.yml` builds the debug APK on each published release and attaches it to the release as `Phone2Net.apk`. It can also be run by hand with a release tag.
+
+Locally, use Gradle 8.9 with JDK 17 and Android SDK platform 34 (build-tools 34.0.0):
+
+```
+gradle assembleDebug
+```
+
+`gradle.properties` names a JDK 17 path on the development computer. On other machines, override it with `-Dorg.gradle.java.home=<path to JDK 17>`.
+
+## Project layout
+
+- `app/` — Android app (Kotlin, XML views, Material 3 dark theme only)
+- `docs/` — project website, served by GitHub Pages from `main` / `docs`
+- `.github/workflows/` — release APK workflow

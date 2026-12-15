@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone2Net: turn your phone into a USB network adapter</title>
+<meta name="description" content="Phone2Net is a small, dark, one-screen Android helper for USB tethering. It shows the phone internet, the USB link and the computer side at a glance, and opens the system tethering page in one tap. Free APK for Android 8 or newer.">
+<link rel="canonical" href="https://theskysanctum.com/Phone2Net/">
+<meta property="og:title" content="Phone2Net">
+<meta property="og:description" content="Turn your phone into a USB network adapter. A one-screen Android helper for USB tethering.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://theskysanctum.com/Phone2Net/">
+<meta name="theme-color" content="#0F1419">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#0F1419;--panel:#171E27;--line:#2A3441;--ink:#E8EDF2;--mute:#96A4B5;
+  --blue:#2563EB;--blue-hi:#3B82F6;--green:#22C55E;--amber:#F59E0B;--gray:#7C8A9C;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;color:var(--ink);background:radial-gradient(900px 480px at 82% -12%,rgba(37,99,235,.30),transparent 65%),var(--bg);font:400 1.0625rem/1.6 system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:#7FB0FF}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:0;background:var(--blue);color:#fff;padding:.5rem .9rem;border-radius:0 0 .5rem 0;z-index:20}
+.skip:focus{left:0}
+.wrap{width:min(100% - 2.5rem,64rem);margin-inline:auto}
+.bar{position:sticky;top:0;z-index:10;background:rgba(15,20,25,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:.6rem 1.6rem;flex-wrap:wrap;padding:.65rem 0}
+.mark{display:flex;align-items:center;gap:.55rem;font-weight:700;font-size:1.15rem;color:var(--ink);text-decoration:none;margin-right:auto}
+.mark svg{width:1.85rem;height:1.85rem;border-radius:.45rem}
+.bar nav{display:flex;gap:.3rem 1.25rem;flex-wrap:wrap}
+.bar nav a{color:var(--ink);font-weight:600;font-size:.98rem;text-decoration:none;padding:.35rem 0;border-bottom:3px solid transparent}
+.bar nav a:hover,.bar nav a:focus-visible{border-color:var(--amber)}
+section[id]{scroll-margin-top:4.6rem}
+.hero{padding:3rem 0 1.4rem}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:2.8rem;align-items:center}
+.kicker{display:inline-block;margin:0 0 .8rem;font-size:.76rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+h1{margin:0 0 .9rem;font-size:clamp(2.25rem,5vw,3.4rem);line-height:1.06;letter-spacing:-.02em}
+.lede{color:var(--mute);font-size:1.12rem;margin:0 0 1.2rem;max-width:35rem}
+.acts{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.3rem 0 .8rem}
+.btn{display:inline-block;padding:.85rem 1.35rem;border-radius:.85rem;font-weight:700;text-decoration:none;font-size:1rem}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.primary:hover{background:#1D4ED8}
+.btn.ghost{background:var(--panel);border:1px solid var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--blue-hi)}
+.fine{font-size:.9rem;color:var(--mute);margin:0}
+.phone{width:min(100%,312px);margin-inline:auto;background:#0B1015;border:7px solid #303B49;border-radius:2.3rem;padding:1rem .95rem 1.15rem;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.phone h2{font-size:1.05rem;margin:.15rem .2rem .25rem;letter-spacing:0}
+.phone .tag{font-size:.74rem;color:var(--mute);margin:0 .2rem .8rem;line-height:1.4}
+.mock-card{background:var(--panel);border:1px solid var(--line);border-radius:.8rem;padding:.65rem .75rem;margin-top:.5rem}
+.mock-label{font-size:.58rem;font-weight:700;letter-spacing:.08em;color:var(--mute);margin:0 0 .3rem}
+.mock-row{display:flex;gap:.5rem;align-items:flex-start}
+.dot{width:.58rem;height:.58rem;border-radius:50%;margin-top:.3rem;flex:none}
+.dot.green{background:var(--green)}.dot.amber{background:var(--amber)}.dot.gray{background:var(--gray)}
+.mock-title{font-size:.84rem;font-weight:700;line-height:1.3}
+.mock-sub{font-size:.7rem;color:var(--mute);line-height:1.4;margin-top:.1rem}
+.mock-btn{margin-top:.8rem;background:var(--blue);color:#fff;border-radius:.8rem;text-align:center;font-size:.8rem;font-weight:700;padding:.75rem .5rem}
+.mock-help{font-size:.64rem;color:var(--mute);line-height:1.45;margin:.55rem .15rem 0}
+.sec{padding:2.7rem 0 0}
+h2{font-size:1.55rem;margin:0 0 1rem;letter-spacing:-.01em}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem}
+.feat{background:var(--panel);border:1px solid var(--line);border-radius:1rem;padding:1.1rem 1.15rem}
+.feat h3{margin:0 0 .4rem;font-size:1.02rem}
+.feat p{margin:0;color:var(--mute);font-size:.95rem;line-height:1.55}
+.steps{counter-reset:step;list-style:none;margin:0;padding:0;display:grid;gap:.7rem}
+.steps li{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:.9rem;padding:.85rem 1.05rem .85rem 3.2rem;color:var(--ink)}
+.steps li::before{counter-increment:step;content:counter(step);position:absolute;left:.9rem;top:.82rem;width:1.65rem;height:1.65rem;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:.9rem;display:grid;place-items:center}
+.notes{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}
+.notes li{position:relative;padding-left:1.5rem;color:var(--mute)}
+.notes li::before{content:"";position:absolute;left:.2rem;top:.62rem;width:.5rem;height:.5rem;border-radius:50%;background:var(--blue-hi)}
+.notes b{color:var(--ink)}
+.get{padding:2.8rem 0 3.6rem}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:1.3rem;padding:1.8rem 1.5rem;text-align:center}
+.box .lede{margin:0 auto 1.15rem;max-width:36rem}
+.box .fine{max-width:38rem;margin:0 auto}
+footer{border-top:1px solid var(--line);padding:1.4rem 0 2.4rem;color:var(--mute);font-size:.92rem}
+footer .wrap{display:flex;justify-content:space-between;gap:.8rem 1.5rem;flex-wrap:wrap}
+footer a{color:var(--mute)}
+@media (max-width:56rem){.hero-grid{grid-template-columns:1fr}.phone{margin-top:.4rem}.grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<div class="bar">
+  <div class="wrap">
+    <a class="mark" href="#top">
+      <svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="24" fill="#2563EB"/><rect x="40" y="37" width="28" height="24" fill="#fff"/><path d="M46 37V29M62 37V29M54 61V75" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+      Phone2Net
+    </a>
+    <nav aria-label="Main">
+      <a href="#what">What it does</a>
+      <a href="#how">How to use</a>
+      <a href="#download">Download</a>
+      <a href="https://github.com/theskysanctum/Phone2Net">GitHub</a>
+    </nav>
+  </div>
+</div>
+
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="kicker">From The Sky Sanctum · Android</p>
+      <h1>Your phone, as a USB network adapter.</h1>
+      <p class="lede">Phone2Net is a small Android helper for USB tethering. Plug the phone into a computer over USB, turn tethering on, and the computer sees the phone as a new USB network adapter. The app shows where things stand and opens the right system page in one tap.</p>
+      <div class="acts">
+        <a class="btn primary" href="#download">Download for Android</a>
+        <a class="btn ghost" href="https://github.com/theskysanctum/Phone2Net/releases/latest">See the latest release</a>
+      </div>
+      <p class="fine">Free APK for Android 8 or newer. Dark theme only. No account and no ads.</p>
+    </div>
+
+    <div class="phone" aria-hidden="true">
+      <h2>USB Network Adapter</h2>
+      <p class="tag">Share this phone’s internet with a computer over a USB cable.</p>
+      <div class="mock-card">
+        <p class="mock-label">PHONE INTERNET</p>
+        <div class="mock-row"><span class="dot green"></span><div><div class="mock-title">Wi-Fi — connected</div><div class="mock-sub">Internet is available on this phone.</div></div></div>
+      </div>
+      <div class="mock-card">
+        <p class="mock-label">USB LINK</p>
+        <div class="mock-row"><span class="dot green"></span><div><div class="mock-title">Tethering is on</div><div class="mock-sub">The phone shares its internet over the USB cable.</div></div></div>
+      </div>
+      <div class="mock-card">
+        <p class="mock-label">COMPUTER SIDE</p>
+        <div class="mock-row"><span class="dot green"></span><div><div class="mock-title">Ready</div><div class="mock-sub">The computer should show a new USB network adapter (address 192.168.42.x).</div></div></div>
+      </div>
+      <div class="mock-btn">Open USB tethering settings</div>
+      <p class="mock-help">To stop sharing, open the system page and turn off “USB tethering”.</p>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <section class="sec" id="what">
+      <h2>What it does</h2>
+      <div class="grid">
+        <div class="feat">
+          <h3>Three cards, one look</h3>
+          <p>Phone internet, USB link, and computer side. Green means ok, amber means you need to do something, gray means not active yet.</p>
+        </div>
+        <div class="feat">
+          <h3>One tap to the right page</h3>
+          <p>Android does not let normal apps turn tethering on. The button opens the phone’s tethering settings page, where “USB tethering” is one tap away.</p>
+        </div>
+        <div class="feat">
+          <h3>Keeps itself up to date</h3>
+          <p>The screen refreshes while you look, and again when you come back from settings. It reads the phone side, including the USB tethering interface.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="how">
+      <h2>How to use it</h2>
+      <ol class="steps">
+        <li>Connect the phone to the computer with a <b>data cable</b>.</li>
+        <li>Open Phone2Net and tap <b>Open USB tethering settings</b>.</li>
+        <li>Turn on <b>USB tethering</b> on the system page.</li>
+        <li>Come back to Phone2Net. The USB link card turns green and says <b>Tethering is on</b>.</li>
+        <li>To stop sharing, open the same page and turn <b>USB tethering</b> off.</li>
+      </ol>
+    </section>
+
+    <section class="sec" id="good">
+      <h2>Good to know</h2>
+      <ul class="notes">
+        <li><b>Windows and Linux</b> usually show the new USB network adapter right away.</li>
+        <li><b>A Mac may not work.</b> macOS has no driver for Android’s RNDIS USB tethering. If the computer is a Mac, a Wi-Fi hotspot is more reliable.</li>
+        <li><b>Phone internet first.</b> The phone needs Wi-Fi or mobile data before the computer can get online through it.</li>
+        <li><b>Use a data cable.</b> A charge-only cable carries power but no network traffic.</li>
+        <li><b>The app cannot see the computer.</b> The computer side card is advice only. The computer gets a new adapter with an address like 192.168.42.x.</li>
+      </ul>
+    </section>
+
+    <section class="get" id="download">
+      <div class="box">
+        <h2>Download Phone2Net</h2>
+        <p class="lede">Free APK for Android 8 or newer. Dark theme only. No account and no ads.</p>
+        <p><a class="btn primary" href="https://github.com/theskysanctum/Phone2Net/releases/latest/download/Phone2Net.apk">Download the app</a></p>
+        <p class="fine">Always the newest version. Each release lists its SHA-256 so you can check the file arrived whole: <a href="https://github.com/theskysanctum/Phone2Net/releases/latest">see the latest release</a>.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="https://theskysanctum.com/">The Sky Sanctum</a></span>
+    <span><a href="https://github.com/theskysanctum/Phone2Net">Source on GitHub</a></span>
+  </div>
+</footer>
+</body>
+</html>
