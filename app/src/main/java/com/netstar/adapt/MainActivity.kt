@@ -1,4 +1,4 @@
-package com.example.usbnetworkadapter
+package com.netstar.adapt
 
 import android.annotation.SuppressLint
 import android.content.ComponentName

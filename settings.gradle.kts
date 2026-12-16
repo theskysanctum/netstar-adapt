@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "UsbNetworkAdapter"
+rootProject.name = "netstar-adapt"
 include(":app")

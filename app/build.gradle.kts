@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.usbnetworkadapter"
+    namespace = "com.netstar.adapt"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.example.usbnetworkadapter"
+        applicationId = "com.netstar.adapt"
         minSdk = 26
         targetSdk = 34
         versionCode = 2

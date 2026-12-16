@@ -1,6 +1,6 @@
 name: APK
 
-# A published release gets the app built from its tag and attached as Phone2Net.apk,
+# A published release gets the app built from its tag and attached as netstar-adapt.apk,
 # so the download on the website is always the newest app.
 on:
   release:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to attach Phone2Net.apk to"
+        description: "Release tag to attach netstar-adapt.apk to"
         required: true
 
 permissions:
@@ -56,7 +56,7 @@ jobs:
           gradle --no-daemon -Dorg.gradle.java.home="$JAVA_HOME" assembleDebug
 
       - name: Name the APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk Phone2Net.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk netstar-adapt.apk
 
       - name: Attach the APK to the release
         env:
@@ -66,4 +66,4 @@ jobs:
           tag="${{ github.event.release.tag_name }}"
           if [ -z "$tag" ]; then tag="${{ inputs.tag }}"; fi
           if [ -z "$tag" ]; then echo "No release tag to attach the APK to." >&2; exit 1; fi
-          gh release upload "$tag" Phone2Net.apk --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$tag" netstar-adapt.apk --repo "$GITHUB_REPOSITORY" --clobber

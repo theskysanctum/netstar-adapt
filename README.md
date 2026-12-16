@@ -1,14 +1,14 @@
-# Phone2Net
+# NetStar Adapt
 
 Turn your phone into a USB network adapter.
 
-Phone2Net is a small, dark, one-screen Android helper for the system's USB tethering feature. It shows the state of the phone's internet, the USB link, and the computer side, and opens the phone's USB tethering settings page in one tap.
+NetStar Adapt is a small, dark, one-screen Android helper for the system's USB tethering feature. It shows the state of the phone's internet, the USB link, and the computer side, and opens the phone's USB tethering settings page in one tap.
 
 ## Download
 
-- Latest release: <https://github.com/theskysanctum/Phone2Net/releases/latest>
-- Latest APK: <https://github.com/theskysanctum/Phone2Net/releases/latest/download/Phone2Net.apk>
-- Website: <https://theskysanctum.com/Phone2Net/>
+- Latest release: <https://github.com/theskysanctum/netstar-adapt/releases/latest>
+- Latest APK: <https://github.com/theskysanctum/netstar-adapt/releases/latest/download/netstar-adapt.apk>
+- Website: <https://theskysanctum.com/netstar-adapt/>
 
 Android 8 (API 26) or newer. Dark theme only. No account and no ads.
 
@@ -37,7 +37,7 @@ The `INTERNET` permission is a normal permission granted at install with no prom
 
 ## Build
 
-The GitHub Actions workflow in `.github/workflows/apk.yml` builds the debug APK on each published release and attaches it to the release as `Phone2Net.apk`. It can also be run by hand with a release tag.
+The GitHub Actions workflow in `.github/workflows/apk.yml` builds the debug APK on each published release and attaches it to the release as `netstar-adapt.apk`. It can also be run by hand with a release tag.
 
 Locally, use Gradle 8.9 with JDK 17 and Android SDK platform 34 (build-tools 34.0.0):
 
