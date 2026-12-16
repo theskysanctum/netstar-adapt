@@ -1,9 +1,10 @@
 package com.example.usbnetworkadapter
 
+import android.annotation.SuppressLint
 import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.res.ColorStateList
+import android.graphics.Color
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -13,28 +14,18 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.util.Log
-import android.view.View
-import android.widget.TextView
+import android.webkit.JavascriptInterface
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
-import com.google.android.material.button.MaterialButton
 import java.net.Inet4Address
 import java.net.NetworkInterface
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
-    private class StatusCard(
-        val label: TextView,
-        val dot: View,
-        val title: TextView,
-        val sub: TextView
-    )
-
-    private lateinit var phoneCard: StatusCard
-    private lateinit var usbCard: StatusCard
-    private lateinit var computerCard: StatusCard
-    private lateinit var helperText: TextView
+    private lateinit var webView: WebView
+    private var pageReady = false
 
     private val handler = Handler(Looper.getMainLooper())
 
@@ -62,134 +53,101 @@ class MainActivity : AppCompatActivity() {
     private val connectivity: ConnectivityManager
         get() = getSystemService(ConnectivityManager::class.java)
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-
-        phoneCard = bindCard(R.id.card_phone, R.string.label_phone_internet)
-        usbCard = bindCard(R.id.card_usb, R.string.label_usb_link)
-        computerCard = bindCard(R.id.card_computer, R.string.label_computer_side)
-        helperText = findViewById(R.id.helper_text)
-
-        findViewById<MaterialButton>(R.id.button_open_settings).setOnClickListener {
-            openTetheringSettings()
+    inner class Bridge {
+        @JavascriptInterface
+        fun openTethering() {
+            runOnUiThread { openTetheringSettings() }
         }
     }
 
-    private fun bindCard(rootId: Int, labelRes: Int): StatusCard {
-        val root = findViewById<View>(rootId)
-        val card = StatusCard(
-            root.findViewById(R.id.label),
-            root.findViewById(R.id.dot),
-            root.findViewById(R.id.title),
-            root.findViewById(R.id.sub)
-        )
-        card.label.setText(labelRes)
-        return card
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        webView = WebView(this).apply {
+            setBackgroundColor(Color.parseColor("#0F1419"))
+            settings.javaScriptEnabled = true
+            webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView, url: String?) {
+                    pageReady = true
+                    refresh()
+                }
+            }
+            addJavascriptInterface(Bridge(), "Android")
+        }
+        setContentView(webView)
+        webView.loadUrl("file:///android_asset/index.html")
     }
 
     override fun onResume() {
         super.onResume()
         connectivity.registerDefaultNetworkCallback(networkCallback, handler)
         handler.post(ticker)
+        if (::webView.isInitialized) webView.onResume()
     }
 
     override fun onPause() {
         handler.removeCallbacks(ticker)
         connectivity.unregisterNetworkCallback(networkCallback)
+        if (::webView.isInitialized) webView.onPause()
         super.onPause()
     }
 
+    override fun onDestroy() {
+        if (::webView.isInitialized) {
+            webView.removeJavascriptInterface("Android")
+            webView.destroy()
+        }
+        super.onDestroy()
+    }
+
     private fun refresh() {
+        if (!pageReady) return
+
         val capabilities = connectivity.getNetworkCapabilities(connectivity.activeNetwork)
         val hasInternet = capabilities != null &&
             capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
             capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
 
-        if (capabilities != null && hasInternet) {
-            val title = when {
-                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ->
-                    getString(R.string.internet_wifi)
-                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ->
-                    getString(R.string.internet_mobile)
-                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) ->
-                    getString(R.string.internet_ethernet)
-                else ->
-                    getString(R.string.internet_connected)
+        val internet = when {
+            capabilities != null && hasInternet -> when {
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "mobile"
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "ethernet"
+                else -> "connected"
             }
-            setCard(
-                phoneCard, R.color.status_green,
-                title, getString(R.string.internet_ok_sub)
-            )
-        } else {
-            val sub = when {
-                capabilities == null -> getString(R.string.internet_none_sub)
-                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ->
-                    getString(R.string.internet_none_wifi_sub)
-                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ->
-                    getString(R.string.internet_none_mobile_sub)
-                else -> getString(R.string.internet_none_sub)
-            }
-            setCard(
-                phoneCard, R.color.status_amber,
-                getString(R.string.internet_none), sub
-            )
+            capabilities == null -> "none"
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "none_wifi"
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "none_mobile"
+            else -> "none"
         }
 
         val tetherOn = findUsbTetherInterface() != null
         val cableConnected = isUsbPowered()
 
+        val usb: String
+        val computer: String
         when {
             tetherOn && !hasInternet -> {
-                setCard(
-                    usbCard, R.color.status_green,
-                    getString(R.string.usb_on), getString(R.string.usb_on_sub)
-                )
-                setCard(
-                    computerCard, R.color.status_amber,
-                    getString(R.string.pc_no_internet),
-                    getString(R.string.pc_no_internet_sub)
-                )
+                usb = "on"
+                computer = "no_internet"
             }
             tetherOn -> {
-                setCard(
-                    usbCard, R.color.status_green,
-                    getString(R.string.usb_on), getString(R.string.usb_on_sub)
-                )
-                setCard(
-                    computerCard, R.color.status_green,
-                    getString(R.string.pc_ready), getString(R.string.pc_ready_sub)
-                )
+                usb = "on"
+                computer = "ready"
             }
             cableConnected -> {
-                setCard(
-                    usbCard, R.color.status_amber,
-                    getString(R.string.usb_off), getString(R.string.usb_off_sub)
-                )
-                setCard(
-                    computerCard, R.color.status_gray,
-                    getString(R.string.pc_waiting), getString(R.string.pc_waiting_sub)
-                )
+                usb = "off"
+                computer = "waiting"
             }
             else -> {
-                setCard(
-                    usbCard, R.color.status_gray,
-                    getString(R.string.usb_none), getString(R.string.usb_none_sub)
-                )
-                setCard(
-                    computerCard, R.color.status_gray,
-                    getString(R.string.pc_none), getString(R.string.pc_none_sub)
-                )
+                usb = "none"
+                computer = "none"
             }
         }
 
-        helperText.setText(if (tetherOn) R.string.helper_on else R.string.helper_off)
-    }
-
-    private fun setCard(card: StatusCard, colorRes: Int, titleText: String, subText: String) {
-        card.dot.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, colorRes))
-        card.title.text = titleText
-        card.sub.text = subText
+        val js = "window.updateState({internet:'$internet',usb:'$usb',computer:'$computer',tetherOn:$tetherOn})"
+        webView.evaluateJavascript(js, null)
     }
 
     private fun isUsbPowered(): Boolean {

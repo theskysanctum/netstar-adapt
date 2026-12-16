@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>USB Network Adapter</title>
+<style>
+:root{
+  --bg:#0F1419;--card:#171E27;--line:#2A3441;--ink:#E8EDF2;--mute:#8D9AAB;
+  --blue:#2563EB;--green:#22C55E;--amber:#F59E0B;--gray:#7C8A9C;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg)}
+body{
+  color:var(--ink);min-height:100vh;
+  font:400 15px/1.4 Roboto,system-ui,"Segoe UI",Arial,sans-serif;
+  padding:calc(24px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
+}
+h1{margin:0;font-size:22px;font-weight:700;line-height:1.3}
+.tagline{margin:6px 0 0;color:var(--mute);font-size:14px;line-height:1.5}
+.card{
+  margin-top:10px;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:16px;
+}
+.card:first-of-type{margin-top:20px}
+.label{margin:0;color:var(--mute);font-size:11px;font-weight:700;letter-spacing:.08em}
+.row{display:flex;margin-top:8px}
+.dot{flex:none;width:11px;height:11px;border-radius:50%;margin:5px 10px 0 0;background:var(--gray)}
+.dot.green{background:var(--green)}
+.dot.amber{background:var(--amber)}
+.dot.gray{background:var(--gray)}
+.title{margin:0;font-size:15px;font-weight:700;line-height:1.35}
+.sub{margin:2px 0 0;color:var(--mute);font-size:13px;line-height:1.45}
+button{
+  display:block;width:100%;margin-top:22px;border:0;border-radius:16px;
+  background:var(--blue);color:#fff;font:700 15px/1.4 Roboto,system-ui,"Segoe UI",Arial,sans-serif;
+  padding:16px;cursor:pointer;
+}
+button:active{background:#1D4ED8}
+.helper{margin:12px 4px 0;color:var(--mute);font-size:12px;line-height:1.55}
+.helper b{color:var(--ink)}
+</style>
+</head>
+<body>
+<h1>USB Network Adapter</h1>
+<p class="tagline">Share this phone’s internet with a computer over a USB cable.</p>
+
+<div class="card" id="card-phone">
+  <p class="label">PHONE INTERNET</p>
+  <div class="row"><span class="dot gray" id="dot-phone"></span><div>
+    <p class="title" id="title-phone"></p>
+    <p class="sub" id="sub-phone"></p>
+  </div></div>
+</div>
+
+<div class="card" id="card-usb">
+  <p class="label">USB LINK</p>
+  <div class="row"><span class="dot gray" id="dot-usb"></span><div>
+    <p class="title" id="title-usb"></p>
+    <p class="sub" id="sub-usb"></p>
+  </div></div>
+</div>
+
+<div class="card" id="card-computer">
+  <p class="label">COMPUTER SIDE</p>
+  <div class="row"><span class="dot gray" id="dot-computer"></span><div>
+    <p class="title" id="title-computer"></p>
+    <p class="sub" id="sub-computer"></p>
+  </div></div>
+</div>
+
+<button id="open-settings" type="button">Open USB tethering settings</button>
+<p class="helper" id="helper"></p>
+
+<script>
+const INTERNET = {
+  wifi: ['green', 'Wi-Fi — connected', 'Internet is available on this phone.'],
+  mobile: ['green', 'Mobile data — connected', 'Internet is available on this phone.'],
+  ethernet: ['green', 'Ethernet — connected', 'Internet is available on this phone.'],
+  connected: ['green', 'Connected', 'Internet is available on this phone.'],
+  none: ['amber', 'No internet', 'Turn on Wi-Fi or mobile data first.'],
+  none_wifi: ['amber', 'No internet', 'Wi-Fi is connected, but it has no internet yet.'],
+  none_mobile: ['amber', 'No internet', 'Mobile data is on, but it has no internet yet.']
+};
+const USB = {
+  none: ['gray', 'No cable', 'Connect a data cable to the computer.'],
+  off: ['amber', 'Cable connected', 'USB tethering is off.'],
+  on: ['green', 'Tethering is on', 'The phone shares its internet over the USB cable.']
+};
+const COMPUTER = {
+  none: ['gray', 'Nothing yet', 'The computer gets a new network adapter only after tethering is on.'],
+  waiting: ['gray', 'Waiting', 'The computer has no adapter from this phone yet.'],
+  ready: ['green', 'Ready', 'The computer should show a new USB network adapter (address 192.168.42.x). On a Mac, this may not work.'],
+  no_internet: ['amber', 'Adapter on, no internet', 'The computer sees a new USB network adapter, but the phone has no internet.']
+};
+
+function setCard(name, info) {
+  const color = info[0];
+  document.getElementById('dot-' + name).className = 'dot ' + color;
+  document.getElementById('title-' + name).textContent = info[1];
+  document.getElementById('sub-' + name).textContent = info[2];
+}
+
+window.updateState = function (state) {
+  setCard('phone', INTERNET[state.internet] || INTERNET.none);
+  setCard('usb', USB[state.usb] || USB.none);
+  setCard('computer', COMPUTER[state.computer] || COMPUTER.none);
+  const helper = document.getElementById('helper');
+  if (state.tetherOn) {
+    helper.textContent = 'To stop sharing, open the system page and turn off “USB tethering”.';
+  } else {
+    helper.innerHTML = '<b>Android does not let apps turn tethering on.</b> Tap the button, then turn on “USB tethering” on the system page. Come back here to see the state.';
+  }
+};
+
+document.getElementById('open-settings').addEventListener('click', function () {
+  if (window.Android && window.Android.openTethering) window.Android.openTethering();
+});
+
+window.updateState({
+  internet: 'none', usb: 'none', computer: 'none', tetherOn: false
+});
+</script>
+</body>
+</html>

@@ -49,6 +49,6 @@ gradle assembleDebug
 
 ## Project layout
 
-- `app/` — Android app (Kotlin, XML views, Material 3 dark theme only)
+- `app/` — Android app (one WebView that loads the dark local page in `app/src/main/assets/index.html`, with a small Kotlin bridge for status and settings)
 - `docs/` — project website, served by GitHub Pages from `main` / `docs`
 - `.github/workflows/` — release APK workflow
