@@ -47,16 +47,41 @@ jobs:
           yes | "$sdkmanager" --licenses >/dev/null || true
           "$sdkmanager" "platforms;android-34" "build-tools;34.0.0" >/dev/null
 
+      - name: Check and decode signing secrets
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.NETSTAR_ADAPT_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.NETSTAR_ADAPT_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.NETSTAR_ADAPT_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.NETSTAR_ADAPT_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          missing=""
+          [ -n "$KEYSTORE_BASE64" ] || missing="$missing NETSTAR_ADAPT_KEYSTORE_BASE64"
+          [ -n "$KEYSTORE_PASSWORD" ] || missing="$missing NETSTAR_ADAPT_KEYSTORE_PASSWORD"
+          [ -n "$KEY_ALIAS" ] || missing="$missing NETSTAR_ADAPT_KEY_ALIAS"
+          [ -n "$KEY_PASSWORD" ] || missing="$missing NETSTAR_ADAPT_KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "Missing GitHub signing secrets:$missing" >&2
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/netstar-adapt.keystore"
+
       - name: Build the app
         shell: bash
+        env:
+          NETSTAR_ADAPT_KEYSTORE: ${{ runner.temp }}/netstar-adapt.keystore
+          NETSTAR_ADAPT_KEYSTORE_PASSWORD: ${{ secrets.NETSTAR_ADAPT_KEYSTORE_PASSWORD }}
+          NETSTAR_ADAPT_KEY_ALIAS: ${{ secrets.NETSTAR_ADAPT_KEY_ALIAS }}
+          NETSTAR_ADAPT_KEY_PASSWORD: ${{ secrets.NETSTAR_ADAPT_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           # gradle.properties names a JDK 17 path on one Windows computer.
           # On the runner, use the Java that setup-java installed instead.
-          gradle --no-daemon -Dorg.gradle.java.home="$JAVA_HOME" assembleDebug
+          gradle --no-daemon -Dorg.gradle.java.home="$JAVA_HOME" assembleRelease
 
       - name: Name the APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk netstar-adapt.apk
+        run: cp app/build/outputs/apk/release/app-release.apk netstar-adapt.apk
 
       - name: Attach the APK to the release
         env:

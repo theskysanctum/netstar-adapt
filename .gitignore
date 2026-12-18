@@ -5,4 +5,7 @@ app/build/
 .idea/
 *.iml
 local.properties
+keystore.properties
+*.keystore
+*.jks
 .DS_Store

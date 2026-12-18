@@ -10,5 +10,5 @@
     <color name="status_green">#22C55E</color>
     <color name="status_amber">#F59E0B</color>
     <color name="status_gray">#7C8A9C</color>
-    <color name="icon_bg">#2563EB</color>
+    <color name="icon_bg">#1B1B1B</color>
 </resources>
