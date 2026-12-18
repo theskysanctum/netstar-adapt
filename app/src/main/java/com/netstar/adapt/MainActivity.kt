@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Color
 import android.net.ConnectivityManager
+import android.net.Uri
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.os.BatteryManager
@@ -55,6 +56,9 @@ class MainActivity : AppCompatActivity() {
 
     inner class Bridge {
         @JavascriptInterface
+        fun getPalette(): String = launcherPalette()
+
+        @JavascriptInterface
         fun openTethering() {
             runOnUiThread { openTetheringSettings() }
         }
@@ -83,7 +87,12 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         connectivity.registerDefaultNetworkCallback(networkCallback, handler)
         handler.post(ticker)
-        if (::webView.isInitialized) webView.onResume()
+        if (::webView.isInitialized) {
+            webView.onResume()
+            if (pageReady) {
+                webView.evaluateJavascript("window.netstarApplyTheme&&window.netstarApplyTheme()", null)
+            }
+        }
     }
 
     override fun onPause() {
@@ -202,6 +211,18 @@ class MainActivity : AppCompatActivity() {
             (octets[2].toInt() and 0xFF) == 42
     }
 
+    private fun launcherPalette(): String {
+        return try {
+            val result = contentResolver.call(
+                Uri.parse(LAUNCHER_SETTINGS), METHOD_GET_PALETTE, null, null
+            )
+            val hex = result?.getString(RESULT_PALETTE).orEmpty()
+            if (Regex("^#[0-9a-fA-F]{6}$").matches(hex)) hex.lowercase(Locale.ROOT) else ""
+        } catch (e: Exception) {
+            ""
+        }
+    }
+
     private fun openTetheringSettings() {
         val pages = listOf(
             Intent().setComponent(
@@ -220,6 +241,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
+        private const val LAUNCHER_SETTINGS = "content://com.netstar.launcher.settings"
+        private const val METHOD_GET_PALETTE = "get_palette"
+        private const val RESULT_PALETTE = "palette"
         private const val REFRESH_MS = 1500L
         private const val TAG = "UsbAdapter"
     }

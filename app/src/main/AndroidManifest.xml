@@ -6,6 +6,7 @@
          The app does not open any network connections. -->
 <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="com.netstar.launcher.permission.READ_PALETTE" />
 
     <application
         android:allowBackup="false"
