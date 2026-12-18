@@ -25,7 +25,9 @@ val releaseSigningValues = mapOf(
 )
 val missingReleaseSigning = releaseSigningValues.filterValues { it.isNullOrBlank() }.keys
 val releaseRequested = gradle.startParameter.taskNames.any {
-    it.contains("release", ignoreCase = true) || it == "assemble" || it == "build"
+    val name = it.lowercase()
+    name.contains("release") || name.contains("assemble") || name.contains("build") ||
+        name.contains("install") || name.contains("bundle")
 }
 
 if (releaseRequested && missingReleaseSigning.isNotEmpty()) {
@@ -49,8 +51,8 @@ android {
         applicationId = "com.netstar.adapt"
         minSdk = 26
         targetSdk = 34
-        versionCode = 4
-        versionName = "1.1.2-rc1"
+        versionCode = 5
+        versionName = "1.1.2-rc2"
     }
 
     signingConfigs {
@@ -69,6 +71,10 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            signingConfig = signingConfigs.findByName("release")
+        }
+        // Debug builds also use the release key, so no build falls back to the debug key.
+        debug {
             signingConfig = signingConfigs.findByName("release")
         }
     }

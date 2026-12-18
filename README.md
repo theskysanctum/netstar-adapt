@@ -37,12 +37,22 @@ The `INTERNET` permission is a normal permission granted at install with no prom
 
 ## Build
 
-The GitHub Actions workflow in `.github/workflows/apk.yml` builds the debug APK on each published release and attaches it to the release as `netstar-adapt.apk`. It can also be run by hand with a release tag.
+The GitHub Actions workflow in `.github/workflows/apk.yml` builds the release APK on each published release and attaches it to the release as `netstar-adapt.apk`. It can also be run by hand with a release tag. The workflow stops if the release signing secrets are missing.
+
+Every build needs the release signing key. Set these values in environment variables or `local.properties`:
+
+- `NETSTAR_ADAPT_KEYSTORE` — path to the release keystore file
+- `NETSTAR_ADAPT_KEYSTORE_PASSWORD` — keystore password
+- `NETSTAR_ADAPT_KEY_ALIAS` — key alias
+- `NETSTAR_ADAPT_KEY_PASSWORD` — key password
+
+The keystore stays outside the repository. A build stops if any signing value is missing and
+never falls back to a debug key.
 
 Locally, use Gradle 8.9 with JDK 17 and Android SDK platform 34 (build-tools 34.0.0):
 
 ```
-gradle assembleDebug
+gradle assembleRelease
 ```
 
 `gradle.properties` names a JDK 17 path on the development computer. On other machines, override it with `-Dorg.gradle.java.home=<path to JDK 17>`.
