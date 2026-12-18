@@ -4,7 +4,7 @@
     <!-- Both are normal permissions and are granted at install without a prompt.
          INTERNET is needed only to list network interfaces for the tethering check.
          The app does not open any network connections. -->
-    <uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
@@ -12,16 +12,31 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:supportsRtl="true"
+android:supportsRtl="true"
         android:theme="@style/Theme.UsbAdapter">
 
+        <!-- Extension entry only: no MAIN/LAUNCHER filter, so the default Android app drawer
+             does not show Adapt. NetStar Launcher opens it from the NetStar banner menu. -->
         <activity
             android:name=".MainActivity"
             android:exported="true">
             <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
+                <action android:name="com.netstar.action.EXTENSION" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+
+            <meta-data
+                android:name="com.netstar.extension.ID"
+                android:value="adapter" />
+            <meta-data
+                android:name="com.netstar.extension.TITLE"
+                android:value="Adapter" />
+            <meta-data
+                android:name="com.netstar.extension.UPDATE_REPO"
+                android:value="theskysanctum/netstar-adapt" />
+            <meta-data
+                android:name="com.netstar.extension.UPDATE_ASSET"
+                android:value="netstar-adapt.apk" />
         </activity>
     </application>
 
